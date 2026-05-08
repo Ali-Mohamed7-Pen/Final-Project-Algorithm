@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A-Maze Algorithms | BFS · DFS · A* · Dijkstra · Greedy · Bidirectional</title>
+    <meta name="description" content="A-Maze Algorithms — interactive 14×14 maze visualizer comparing BFS, DFS, A*, Dijkstra, Greedy, and Bidirectional BFS pathfinding algorithms. CCS223 Algorithms Project.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Animated Background Orbs -->
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+    <div class="bg-orb orb-3"></div>
+
+    <div class="container">
+
+        <!-- ── Header ─────────────────────────────────────────── -->
+        <header>
+            <div class="header-badge">CCS223 · Algorithms Project</div>
+            <h1>A-Maze Algorithms</h1>
+            <p class="header-sub">Real-time BFS · DFS · A* · Dijkstra · Greedy · Bidirectional · 14 × 14 Grid</p>
+        </header>
+
+        <div class="main-layout">
+
+            <!-- ── Control Panel ─────────────────────────────── -->
+            <aside class="controls glass-panel">
+                <h3 class="panel-title">
+                    <span class="title-icon">⚙</span>
+                    Control Panel
+                </h3>
+
+                <div class="btn-group">
+                    <button id="btn-generate" class="btn btn-gen" onclick="generateMaze()">
+                        <span class="btn-icon">🎲</span> Generate Maze
+                    </button>
+                    <button id="btn-all" class="btn btn-all" onclick="runAll()">
+                        <span class="btn-icon">▶▶</span> Run All
+                    </button>
+                </div>
+
+                <div class="algo-btn-grid">
+                    <button id="btn-bfs"      class="btn btn-bfs"      onclick="runBFS()">
+                        <span class="btn-icon">◎</span> BFS
+                    </button>
+                    <button id="btn-dfs"      class="btn btn-dfs"      onclick="runDFS()">
+                        <span class="btn-icon">◈</span> DFS
+                    </button>
+                    <button id="btn-astar"    class="btn btn-astar"    onclick="runAStar()">
+                        <span class="btn-icon">★</span> A*
+                    </button>
+                    <button id="btn-dijkstra" class="btn btn-dijkstra" onclick="runDijkstra()">
+                        <span class="btn-icon">◉</span> Dijkstra
+                    </button>
+                    <button id="btn-greedy"   class="btn btn-greedy"   onclick="runGreedy()">
+                        <span class="btn-icon">⚡</span> Greedy
+                    </button>
+                    <button id="btn-clear"    class="btn btn-clear"    onclick="resetVisualization()">
+                        <span class="btn-icon">↺</span> Clear
+                    </button>
+                    <button id="btn-bidir" class="btn btn-bidir" onclick="runBidirectional()" style="grid-column:span 2;">
+                        <span class="btn-icon">⇌</span> Bidirectional
+                    </button>
+                </div>
+
+                <!-- Legend -->
+                <div class="legend">
+                    <h4 class="legend-title">Legend</h4>
+                    <div class="legend-item"><span class="legend-dot dot-start"></span>    Start (S)</div>
+                    <div class="legend-item"><span class="legend-dot dot-end"></span>      End (E)</div>
+                    <div class="legend-item"><span class="legend-dot dot-wall"></span>     Wall</div>
+                    <div class="legend-item"><span class="legend-dot dot-bfs-vis"></span>  BFS Visited</div>
+                    <div class="legend-item"><span class="legend-dot dot-dfs-vis"></span>  DFS Visited</div>
+                    <div class="legend-item"><span class="legend-dot dot-astar-vis"></span>    A* Visited</div>
+                    <div class="legend-item"><span class="legend-dot dot-dijkstra-vis"></span> Dijkstra Visited</div>
+                    <div class="legend-item"><span class="legend-dot dot-greedy-vis"></span>   Greedy Visited</div>
+                    <div class="legend-item"><span class="legend-dot dot-bidir-fwd"></span>    Bidir Fwd Visited</div>
+                    <div class="legend-item"><span class="legend-dot dot-bidir-bwd"></span>    Bidir Bwd Visited</div>
+                    <div class="legend-item"><span class="legend-dot dot-path-bfs"></span>     BFS Path</div>
+                    <div class="legend-item"><span class="legend-dot dot-path-dfs"></span>     DFS Path</div>
+                    <div class="legend-item"><span class="legend-dot dot-path-astar"></span>    A* Path</div>
+                    <div class="legend-item"><span class="legend-dot dot-path-dijkstra"></span> Dijkstra Path</div>
+                    <div class="legend-item"><span class="legend-dot dot-path-greedy"></span>   Greedy Path</div>
+                    <div class="legend-item"><span class="legend-dot dot-path-bidir"></span>   Bidir Path</div>
+                </div>
+
+                <p class="hint-text">* All algorithms use 8-directional movement. Click "Run All" to compare them simultaneously.</p>
+            </aside>
+
+            <!-- ── Maze Grid ──────────────────────────────────── -->
+            <div class="grid-wrapper">
+                <div id="grid" class="maze-grid"></div>
+            </div>
+
+        </div>
+
+        <!-- ── Results Section ──────────────────────────────────── -->
+        <section id="resultsSection" class="comparison-section glass-panel" style="display:none;">
+            <h2 class="results-title">
+                <span class="title-icon">📊</span>
+                Live Performance Report
+            </h2>
+
+            <div class="table-scroll">
+            <table>
+                <thead>
+                    <tr>
+                        <th class="th-metric">Metric</th>
+                        <th class="th-bfs">BFS <span class="algo-tag">Breadth-First</span></th>
+                        <th class="th-dfs">DFS <span class="algo-tag">Depth-First</span></th>
+                        <th class="th-astar">A* <span class="algo-tag">Manhattan</span></th>
+                        <th class="th-dijkstra">Dijkstra <span class="algo-tag">Uniform Cost</span></th>
+                        <th class="th-greedy">Greedy <span class="algo-tag">Best-First</span></th>
+                        <th class="th-bidir">Bidir <span class="algo-tag">Bidirectional</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="td-metric"><strong>Path Steps</strong></td>
+                        <td id="bfs-steps"      class="td-bfs">—</td>
+                        <td id="dfs-steps"      class="td-dfs">—</td>
+                        <td id="astar-steps"    class="td-astar">—</td>
+                        <td id="dijkstra-steps" class="td-dijkstra">—</td>
+                        <td id="greedy-steps"   class="td-greedy">—</td>
+                        <td id="bidir-steps"    class="td-bidir">—</td>
+                    </tr>
+                    <tr>
+                        <td class="td-metric"><strong>Nodes Explored</strong></td>
+                        <td id="bfs-nodes"      class="td-bfs">—</td>
+                        <td id="dfs-nodes"      class="td-dfs">—</td>
+                        <td id="astar-nodes"    class="td-astar">—</td>
+                        <td id="dijkstra-nodes" class="td-dijkstra">—</td>
+                        <td id="greedy-nodes"   class="td-greedy">—</td>
+                        <td id="bidir-nodes"    class="td-bidir">—</td>
+                    </tr>
+                    <tr>
+                        <td class="td-metric"><strong>Execution Time</strong></td>
+                        <td id="bfs-time"      class="td-bfs">—</td>
+                        <td id="dfs-time"      class="td-dfs">—</td>
+                        <td id="astar-time"    class="td-astar">—</td>
+                        <td id="dijkstra-time" class="td-dijkstra">—</td>
+                        <td id="greedy-time"   class="td-greedy">—</td>
+                        <td id="bidir-time"    class="td-bidir">—</td>
+                    </tr>
+                    <tr>
+                        <td class="td-metric"><strong>Peak Memory</strong></td>
+                        <td id="bfs-memory"      class="td-bfs">—</td>
+                        <td id="dfs-memory"      class="td-dfs">—</td>
+                        <td id="astar-memory"    class="td-astar">—</td>
+                        <td id="dijkstra-memory" class="td-dijkstra">—</td>
+                        <td id="greedy-memory"   class="td-greedy">—</td>
+                        <td id="bidir-memory"    class="td-bidir">—</td>
+                    </tr>
+                </tbody>
+            </table>
+            </div>
+
+            <div id="finalVerdict" class="verdict"></div>
+        </section>
+
+    </div>
+
+    <script src="js.js"></script>
+</body>
+</html>

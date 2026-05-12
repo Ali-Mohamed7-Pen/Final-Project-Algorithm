@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A-Maze | Race Mode — Algorithms Compete</title>
+    <meta name="description" content="Race Mode: Watch BFS, DFS, A*, Dijkstra, Greedy, and Bidirectional algorithms compete simultaneously on an identical maze. See who wins!">
+    <link rel="stylesheet" href="../styles/global.css">
+    <link rel="stylesheet" href="../styles/race.css">
+</head>
+<body>
+
+    <canvas id="particleCanvas"></canvas>
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+    <div class="bg-orb orb-3"></div>
+
+    <!-- ── TOP NAVIGATION (Floating Centered Pill) ──────── -->
+    <nav class="top-nav">
+        <a class="nav-brand" href="../index.html">⬡ A-Maze</a>
+        <ul class="nav-links">
+            <li><a class="nav-link" href="../index.html" id="nav-classic"><span class="nav-icon">🧩</span> <span>Classic Mode</span></a></li>
+            <li><a class="nav-link" href="race.html"     id="nav-race">  <span class="nav-icon">🏁</span> <span>Race Mode</span></a></li>
+            <li><a class="nav-link" href="dynamic.html"  id="nav-ai">    <span class="nav-icon">🤖</span> <span>Dynamic AI</span></a></li>
+        </ul>
+        <button class="mute-btn" id="muteBtn" title="Mute">🔊</button>
+    </nav>
+
+    <div class="container">
+
+        <!-- ── Header ──────────────────────────────────────── -->
+        <header class="page-header">
+            <div class="header-badge">⚡ Live Algorithm Race</div>
+            <h1>Race Mode</h1>
+            <p class="header-sub">Six algorithms compete simultaneously on an identical maze — who reaches the goal first?</p>
+        </header>
+
+        <!-- ── Controls ────────────────────────────────────── -->
+        <div class="glass-panel race-controls">
+            <h3><span>🏁</span> Race Control</h3>
+
+            <div class="speed-wrap">
+                <label for="raceSpeed">Anim Speed</label>
+                <input type="range" id="raceSpeed" min="2" max="60" value="14" step="2">
+                <span id="raceSpeedVal" style="font-size:.72rem;color:var(--violet-light);font-family:'JetBrains Mono',monospace;width:36px;">14ms</span>
+            </div>
+
+            <button class="btn btn-reset-race" id="btnResetRace" onclick="RaceMode.resetRace()">
+                <span class="btn-icon">🔄</span> New Maze
+            </button>
+            <button class="btn btn-race" id="btnStartRace" onclick="startRaceWithCountdown()">
+                <span class="btn-icon">🏁</span> START RACE
+            </button>
+        </div>
+
+        <!-- ── Winner Banner ───────────────────────────────── -->
+        <div id="winnerBanner" class="glass-panel">
+            <div class="winner-banner-inner">
+                <div class="winner-title">🏆 WINNER!</div>
+                <div class="winner-algo" id="winnerAlgoName">—</div>
+                <div class="winner-stats-row">
+                    <div class="winner-stat-item">
+                        <div class="winner-stat-label">Time</div>
+                        <div class="winner-stat-value" id="winnerTime">—</div>
+                    </div>
+                    <div class="winner-stat-item">
+                        <div class="winner-stat-label">Path Length</div>
+                        <div class="winner-stat-value" id="winnerPath">—</div>
+                    </div>
+                    <div class="winner-stat-item">
+                        <div class="winner-stat-label">Nodes Explored</div>
+                        <div class="winner-stat-value" id="winnerNodes">—</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── Race Arena (3 × 2 grid) ─────────────────────── -->
+        <div class="race-arena" id="raceArena">
+
+            <!-- ROW 1 ── BFS -->
+            <div class="race-card" id="race-card-bfs" style="--algo-color:#4fc3f7;--algo-rgb:79,195,247">
+                <div class="race-card-header">
+                    <div class="race-algo-name">
+                        <span class="race-indicator-dot"></span>
+                        ◎ BFS
+                    </div>
+                    <span class="race-status-badge status-waiting">WAITING</span>
+                </div>
+                <div class="race-grid-wrap">
+                    <div class="race-mini-grid" id="race-grid-bfs"></div>
+                </div>
+                <div class="race-stats">
+                    <div class="race-stat">
+                        <div class="race-stat-label">Nodes Visited</div>
+                        <div class="race-stat-value stat-nodes">0</div>
+                    </div>
+                    <div class="race-stat">
+                        <div class="race-stat-label">Path Length</div>
+                        <div class="race-stat-value stat-path">—</div>
+                    </div>
+                    <div class="race-stat">
+                        <div class="race-stat-label">Time</div>
+                        <div class="race-stat-value stat-time">—</div>
+                    </div>
+                    <div class="race-stat">
+                        <div class="race-stat-label">TC</div>
+                        <div class="race-stat-value stat-tc">—</div>
+                    </div>
+                    <div class="race-stat">
+                        <div class="race-stat-label">SC</div>
+                        <div class="race-stat-value stat-sc">—</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ROW 1 ── DFS -->
+            <div class="race-card" id="race-card-dfs" style="--algo-color:#ce93d8;--algo-rgb:206,147,216">
+                <div class="race-card-header">
+                    <div class="race-algo-name">
+                        <span class="race-indicator-dot"></span>
+                        ◈ DFS
+                    </div>
+                    <span class="race-status-badge status-waiting">WAITING</span>
+                </div>
+                <div class="race-grid-wrap">
+                    <div class="race-mini-grid" id="race-grid-dfs"></div>
+                </div>
+                <div class="race-stats">
+                    <div class="race-stat">
+                        <div class="race-stat-label">Nodes Visited</div>
+                        <div class="race-stat-value stat-nodes">0</div>
+                    </div>
+                    <div class="race-stat">
+                        <div class="race-stat-label">Path Length</div>
+                        <div class="race-stat-value stat-path">—</div>
+                    </div>
+                    <div class="race-stat">
+                        <div class="race-stat-label">Time</div>
+                        <div class="race-stat-value stat-time">—</div>
+                    </div>
+                    <div class="race-stat">
+                        <div class="race-stat-label">TC</div>
+                        <div class="race-stat-value stat-tc">—</div>
+                    </div>
+                    <div class="race-stat">
+                        <div class="race-stat-label">SC</div>
+                        <div class="race-stat-value stat-sc">—</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ROW 1 ── A* -->
+            <div class="race-card" id="race-card-astar" style="--algo-color:#5eead4;--algo-rgb:94,234,212">
+                <div class="race-card-header">
+                    <div class="race-algo-name">
+                        <span class="race-indicator-dot"></span>
+                        ★ A*
+                    </div>
+                    <span class="race-status-badge status-waiting">WAITING</span>
+                </div>
+                <div class="race-grid-wrap">
+                    <div class="race-mini-grid" id="race-grid-astar"></div>
+                </div>
+                <div class="race-stats">
+                    <div class="race-stat">
+                        <div class="race-stat-label">Nodes Visited</div>
+                        <div class="race-stat-value stat-nodes">0</div>
+                    </div>
+                    <div class="race-stat">
+                        <div class="race-stat-label">Path Length</div>
+                        <div class="race-stat-value stat-path">—</div>
+                    </div>
+                    <div class="race-stat">
+                        <div class="race-stat-label">Time</div>
+                        <div class="race-stat-value stat-time">—</div>
+                    </div>
+                    <div class="race-stat">
+                        <div class="race-stat-label">TC</div>
+                        <div class="race-stat-value stat-tc">—</div>
+                    </div>
+                    <div class="race-stat">
+                        <div class="race-stat-label">SC</div>
+                        <div class="race-stat-value stat-sc">—</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ROW 2 ── Dijkstra -->
+            <div class="race-card" id="race-card-dijkstra" style="--algo-color:#fbbf24;--algo-rgb:251,191,36">
+                <div class="race-card-header">
+                    <div class="race-algo-name">
+                        <span class="race-indicator-dot"></span>
+                        ◉ Dijkstra
+                    </div>
+                    <span class="race-status-badge status-waiting">WAITING</span>
+                </div>
+                <div class="race-grid-wrap">
+                    <div class="race-mini-grid" id="race-grid-dijkstra"></div>
+                </div>
+                <div class="race-stats">
+                    <div class="race-stat">
+                        <div class="race-stat-label">Nodes Visited</div>
+                        <div class="race-stat-value stat-nodes">0</div>
+                    </div>
+                    <div class="race-stat">
+                        <div class="race-stat-label">Path Length</div>
+                        <div class="race-stat-value stat-path">—</div>
+                    </div>
+                    <div class="race-stat">
+                        <div class="race-stat-label">Time</div>
+                        <div class="race-stat-value stat-time">—</div>
+                    </div>
+                    <div class="race-stat">
+                        <div class="race-stat-label">TC</div>
+                        <div class="race-stat-value stat-tc">—</div>
+                    </div>
+                    <div class="race-stat">
+                        <div class="race-stat-label">SC</div>
+                        <div class="race-stat-value stat-sc">—</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ROW 2 ── Greedy -->
+            <div class="race-card" id="race-card-greedy" style="--algo-color:#f87171;--algo-rgb:248,113,113">
+                <div class="race-card-header">
+                    <div class="race-algo-name">
+                        <span class="race-indicator-dot"></span>
+                        ⚡ Greedy
+                    </div>
+                    <span class="race-status-badge status-waiting">WAITING</span>
+                </div>
+                <div class="race-grid-wrap">
+                    <div class="race-mini-grid" id="race-grid-greedy"></div>
+                </div>
+                <div class="race-stats">
+                    <div class="race-stat">
+                        <div class="race-stat-label">Nodes Visited</div>
+                        <div class="race-stat-value stat-nodes">0</div>
+                    </div>
+                    <div class="race-stat">
+                        <div class="race-stat-label">Path Length</div>
+                        <div class="race-stat-value stat-path">—</div>
+                    </div>
+                    <div class="race-stat">
+                        <div class="race-stat-label">Time</div>
+                        <div class="race-stat-value stat-time">—</div>
+                    </div>
+                    <div class="race-stat">
+                        <div class="race-stat-label">TC</div>
+                        <div class="race-stat-value stat-tc">—</div>
+                    </div>
+                    <div class="race-stat">
+                        <div class="race-stat-label">SC</div>
+                        <div class="race-stat-value stat-sc">—</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ROW 2 ── Bidirectional -->
+            <div class="race-card" id="race-card-bidir" style="--algo-color:#a3e635;--algo-rgb:163,230,53">
+                <div class="race-card-header">
+                    <div class="race-algo-name">
+                        <span class="race-indicator-dot"></span>
+                        ⇄ Bidir
+                    </div>
+                    <span class="race-status-badge status-waiting">WAITING</span>
+                </div>
+                <div class="race-grid-wrap">
+                    <div class="race-mini-grid" id="race-grid-bidir"></div>
+                </div>
+                <div class="race-stats">
+                    <div class="race-stat">
+                        <div class="race-stat-label">Nodes Visited</div>
+                        <div class="race-stat-value stat-nodes">0</div>
+                    </div>
+                    <div class="race-stat">
+                        <div class="race-stat-label">Path Length</div>
+                        <div class="race-stat-value stat-path">—</div>
+                    </div>
+                    <div class="race-stat">
+                        <div class="race-stat-label">Time</div>
+                        <div class="race-stat-value stat-time">—</div>
+                    </div>
+                    <div class="race-stat">
+                        <div class="race-stat-label">TC</div>
+                        <div class="race-stat-value stat-tc">—</div>
+                    </div>
+                    <div class="race-stat">
+                        <div class="race-stat-label">SC</div>
+                        <div class="race-stat-value stat-sc">—</div>
+                    </div>
+                </div>
+            </div>
+
+        </div><!-- /race-arena -->
+
+        <!-- ── Rankings ────────────────────────────────────── -->
+        <section id="rankingSection" class="glass-panel" style="display:none;padding:28px;margin-bottom:24px;">
+            <h2 class="results-title" style="font-size:1rem;font-weight:700;text-transform:uppercase;letter-spacing:2px;color:var(--violet-light);display:flex;align-items:center;gap:10px;margin-bottom:22px;">
+                <span>🏆</span> Final Rankings
+            </h2>
+            <div class="rank-table-wrap">
+                <table class="rank-table">
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>Algorithm</th>
+                            <th>Time</th>
+                            <th>Path Length</th>
+                            <th>Nodes Explored</th>
+                            <th>Time Complexity</th>
+                            <th>Space Complexity</th>
+                        </tr>
+                    </thead>
+                    <tbody id="rankTableBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+    </div>
+
+    <div id="confettiContainer"></div>
+
+    <script src="../scripts/algorithms.js"></script>
+    <script src="../scripts/audioSystem.js"></script>
+    <script src="../scripts/uiEffects.js"></script>
+    <script src="../scripts/complexityEngine.js"></script>
+    <script src="../scripts/raceMode.js"></script>
+    <script>
+        document.addEventListener('click', () => AudioSystem.init(), { once: true });
+        UIEffects.initParticles();
+        UIEffects.initNav();
+        UIEffects.initMuteBtn();
+
+        // Speed slider
+        const speedSlider = document.getElementById('raceSpeed');
+        const speedLabel  = document.getElementById('raceSpeedVal');
+        speedSlider.addEventListener('input', () => {
+            raceAnimSpeed = parseInt(speedSlider.value);
+            speedLabel.textContent = `${raceAnimSpeed}ms`;
+        });
+
+        // Hover sounds on buttons
+        document.querySelectorAll('.btn,.btn-race,.btn-reset-race').forEach(btn => {
+            btn.addEventListener('mouseenter', () => AudioSystem.hoverBeep());
+        });
+
+        // Build initial grids
+        RaceMode.buildRaceGrid();
+
+        // Countdown then race
+        function startRaceWithCountdown() {
+            const btn = document.getElementById('btnStartRace');
+            btn.disabled = true;
+            RaceMode.resetRace();
+            UIEffects.showCountdown(document.querySelector('.race-arena'), () => {
+                UIEffects.cameraShake(document.querySelector('.race-arena'), 8, 400);
+                RaceMode.startRace();
+                btn.disabled = false;
+            });
+        }
+    </script>
+</body>
+</html>

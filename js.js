@@ -1,11 +1,15 @@
 /* ============================================================
-   A-MAZE ALGORITHMS — JavaScript Logic
-   Algorithms: BFS · DFS · A* · Dijkstra · Greedy Best-First
-   Features  : 8-dir movement · live animation · 5-algo verdict
+   A-MAZE ALGORITHMS — JavaScript Logic (Classic Mode)
+   Algorithms: BFS · DFS · A* · Dijkstra · Greedy Best-First · Bidirectional
+   Features  : 8-dir movement · live animation · audio · verdict
    Grid      : 14 × 14
    ============================================================ */
 
-const ROWS = 14, COLS = 14;
+// ROWS, COLS, DIRS8, DIRS4 are provided by scripts/algorithms.js (loaded first)
+// Fallback for standalone usage (file:// without algorithms.js)
+if (typeof ROWS === 'undefined') { var ROWS = 14; var COLS = 14; }
+if (typeof DIRS8 === 'undefined') { var DIRS8 = [[0,1],[0,-1],[1,0],[-1,0],[1,1],[1,-1],[-1,1],[-1,-1]]; }
+if (typeof DIRS4 === 'undefined') { var DIRS4 = [[0,1],[1,0],[0,-1],[-1,0]]; }
 const SERVER = 'http://localhost:18080';
 
 let gridData = [];
@@ -18,10 +22,7 @@ function emptyStats() {
 let stats = {};
 ALGOS.forEach(a => stats[a] = emptyStats());
 
-// 8-directional neighbours (matches C++ backend)
-const DIRS8 = [[0,1],[0,-1],[1,0],[-1,0],[1,1],[1,-1],[-1,1],[-1,-1]];
-// 4-directional (DFS baseline)
-const DIRS4 = [[0,1],[1,0],[0,-1],[-1,0]];
+// DIRS8 and DIRS4 already defined above as fallbacks
 
 // ─── Colour palette per algorithm ────────────────────────────────
 // Each entry: { visited: css-class, path: css-class }
@@ -63,7 +64,7 @@ function generateMaze() {
 
     // Reset table cells
     ALGOS.forEach(a => {
-        ['steps','nodes','time','memory'].forEach(m => {
+        ['steps','nodes','time','memory','tc','sc'].forEach(m => {
             const el = document.getElementById(`${a}-${m}`);
             if (el) el.innerText = '—';
         });
@@ -117,6 +118,7 @@ async function runBFS() {
         if (r === 13 && c === 13) {
             stats.bfs = { steps: path.length, nodes, time: +(performance.now()-t0).toFixed(2), memory: peakQ, done: true };
             drawPath(path, style.path);
+            if (typeof AudioSystem !== 'undefined') AudioSystem.fanfare();
             updateTable(); renderVerdict();
             return;
         }
@@ -129,6 +131,7 @@ async function runBFS() {
                 const cell = document.getElementById(`cell-${nr}-${nc}`);
                 if (!cell.classList.contains('end')) cell.classList.add(style.visited);
                 queue.push({ r: nr, c: nc, path: [...path, [nr, nc]] });
+                if (typeof AudioSystem !== 'undefined') AudioSystem.nodeLit(0);
                 await delay(12);
             }
         }
@@ -214,6 +217,7 @@ async function runAStar() {
             path.reverse(); path.shift(); // remove start
             stats.astar = { steps:path.length, nodes, time:+(performance.now()-t0).toFixed(2), memory:peakOpen, done:true };
             drawPath(path, style.path);
+            if (typeof AudioSystem !== 'undefined') AudioSystem.fanfare();
             updateTable(); renderVerdict();
             return;
         }
@@ -268,6 +272,7 @@ async function runDijkstra() {
             path.reverse(); path.shift();
             stats.dijkstra = { steps:path.length, nodes, time:+(performance.now()-t0).toFixed(2), memory:peakOpen, done:true };
             drawPath(path, style.path);
+            if (typeof AudioSystem !== 'undefined') AudioSystem.fanfare();
             updateTable(); renderVerdict();
             return;
         }
@@ -321,6 +326,7 @@ async function runGreedy() {
             path.reverse(); path.shift();
             stats.greedy = { steps:path.length, nodes, time:+(performance.now()-t0).toFixed(2), memory:peakOpen, done:true };
             drawPath(path, style.path);
+            if (typeof AudioSystem !== 'undefined') AudioSystem.fanfare();
             updateTable(); renderVerdict();
             return;
         }
@@ -461,6 +467,7 @@ async function runBidirectional() {
         done:   true
     };
     drawPath(fullPath, style.path);
+    if (typeof AudioSystem !== 'undefined') AudioSystem.fanfare();
     updateTable(); renderVerdict();
 }
 
@@ -490,6 +497,32 @@ function updateTable() {
         if (el('nodes'))  el('nodes').innerText  = fmtNum(s.nodes);
         if (el('time'))   el('time').innerText   = fmtTime(s.time);
         if (el('memory')) el('memory').innerText = (s.memory !== null) ? `${s.memory}` : '—';
+
+        // ─ Complexity injection (synchronous, lightweight) ─
+        if (typeof ComplexityEngine !== 'undefined') {
+            const cplx = ComplexityEngine.getComplexity(a);
+
+            const tcEl = el('tc');
+            if (tcEl) {
+                tcEl.innerText = cplx.tc;
+                tcEl.title = `Theoretical Time Complexity: ${cplx.tcFull}`;
+            }
+
+            const scEl = el('sc');
+            if (scEl) {
+                scEl.innerText = cplx.sc;
+                scEl.title = `Theoretical Space Complexity: ${cplx.scFull}`;
+            }
+
+            // Observed analytics (lightweight pass — no DOM layout queries)
+            const nodesVal   = typeof s.nodes === 'number' ? s.nodes : 0;
+            const stepsVal   = typeof s.steps === 'number' ? s.steps : 0;
+            const timeVal    = (s.time !== 'N/A' && s.time !== null) ? s.time : 0;
+            const analytics  = ComplexityEngine.computeAnalytics(a, gridData, nodesVal, stepsVal, timeVal);
+
+            if (tcEl) tcEl.title += `\n\nObserved Analytics:\n  V (traversable cells) : ${analytics.V}\n  E (undirected edges)  : ${analytics.E}\n  Search Coverage       : ${analytics.coveragePct}%\n  Branching Factor      : ${analytics.branchFactor}\n  Runtime Scaling       : ${analytics.msPerNode} ms/node\n  Mem Footprint Est.    : ${analytics.memFootprintKB} KB`;
+            if (scEl) scEl.title += `\n\nObserved Analytics:\n  Path Efficiency       : ${analytics.pathEff}%\n  Nodes Explored        : ${nodesVal}\n  Mem Footprint Est.    : ${analytics.memFootprintKB} KB`;
+        }
     });
 }
 
@@ -551,23 +584,26 @@ function renderVerdict() {
 // ─── Clear per-algo visual classes ───────────────────────────────
 function clearAlgoClasses(algo) {
     document.querySelectorAll('.cell').forEach(cell => {
-        cell.classList.remove(`visited-${algo}`, `path-${algo}`);
+        // Bidirectional uses two separate visited-class names
+        if (algo === 'bidir') {
+            cell.classList.remove('visited-bidir-fwd', 'visited-bidir-bwd', 'path-bidir');
+        } else {
+            cell.classList.remove(`visited-${algo}`, `path-${algo}`);
+        }
     });
 }
 
 // ─── Reset all visualisations ────────────────────────────────────
 function resetVisualization() {
-    document.querySelectorAll('.cell').forEach(cell => {
-        ALGOS.forEach(a => {
-            cell.classList.remove(`visited-${a}`, `path-${a}`);
-        });
-    });
+    // Use clearAlgoClasses so bidir's fwd/bwd classes are removed correctly
+    ALGOS.forEach(a => clearAlgoClasses(a));
+
     document.getElementById('resultsSection').style.display = 'none';
     document.getElementById('finalVerdict').innerHTML = '';
     ALGOS.forEach(a => stats[a] = emptyStats());
 
     ALGOS.forEach(a => {
-        ['steps','nodes','time','memory'].forEach(m => {
+        ['steps','nodes','time','memory','tc','sc'].forEach(m => {
             const el = document.getElementById(`${a}-${m}`);
             if (el) el.innerText = '—';
         });

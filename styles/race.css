@@ -1,0 +1,383 @@
+/* ============================================================
+   race.css  —  Race Mode  |  Premium Cinematic Cyberpunk UI
+   ============================================================ */
+
+/* ─── Race Controls ──────────────────────────────────────── */
+.race-controls {
+    display: flex; flex-wrap: wrap; align-items: center;
+    gap: 16px; margin-bottom: 32px;
+    padding: 22px 28px;
+    position: relative; overflow: hidden;
+}
+.race-controls::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 0% 50%, rgba(139,92,246,0.08) 0%, transparent 60%);
+    pointer-events: none;
+}
+
+.race-controls h3 {
+    font-size: .85rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 2px;
+    color: var(--violet-light);
+    display: flex; align-items: center; gap: 8px;
+    margin-right: auto;
+}
+
+.btn-race {
+    background: linear-gradient(135deg, rgba(94,234,212,.30), rgba(16,185,129,.20));
+    border: 1px solid rgba(94,234,212,.60);
+    color: var(--c-astar);
+    box-shadow: 0 4px 24px rgba(94,234,212,.22), inset 0 1px 0 rgba(255,255,255,.06);
+    padding: 13px 32px;
+    font-size: .88rem; letter-spacing: 1.2px;
+    justify-content: center;
+    transition: var(--transition);
+}
+.btn-race:hover {
+    box-shadow: 0 0 40px rgba(94,234,212,.50), 0 0 80px rgba(94,234,212,.20);
+    border-color: var(--c-astar);
+    transform: translateY(-3px) scale(1.02);
+}
+.btn-race:disabled { opacity: 0.45; pointer-events: none; }
+
+.btn-reset-race {
+    background: linear-gradient(135deg,rgba(100,116,139,.18),rgba(71,85,105,.10));
+    border-color: rgba(100,116,139,.28); color: #94a3b8;
+}
+.btn-reset-race:hover { border-color: rgba(100,116,139,.55); transform: translateY(-2px); }
+
+/* ─── Speed Slider ───────────────────────────────────────── */
+.speed-wrap { display: flex; align-items: center; gap: 10px; }
+.speed-wrap label { font-size: .72rem; color: var(--text-muted); white-space: nowrap; }
+input[type=range] {
+    -webkit-appearance: none; height: 4px;
+    background: rgba(139,92,246,.3); border-radius: 2px; cursor: pointer; width: 100px;
+}
+input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 14px; height: 14px;
+    border-radius: 50%; background: var(--violet);
+    box-shadow: 0 0 10px var(--violet), 0 0 20px rgba(139,92,246,.4);
+    transition: box-shadow .2s;
+}
+input[type=range]::-webkit-slider-thumb:hover {
+    box-shadow: 0 0 16px var(--violet), 0 0 32px rgba(139,92,246,.6);
+}
+
+/* ─── Winner Banner ──────────────────────────────────────── */
+#winnerBanner {
+    display: none;
+    animation: slideUp .6s cubic-bezier(.16,1,.3,1);
+    margin-bottom: 28px;
+}
+#winnerBanner.visible { display: block; }
+
+.winner-banner-inner {
+    padding: 32px 40px;
+    text-align: center; position: relative; overflow: hidden;
+}
+.winner-banner-inner::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at center, rgba(139,92,246,.15) 0%, transparent 70%);
+    pointer-events: none;
+}
+.winner-banner-inner::after {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--algo-color, var(--violet)), transparent);
+    box-shadow: 0 0 20px var(--algo-color, var(--violet));
+}
+
+.winner-title {
+    font-size: 1.8rem; font-weight: 900;
+    background: linear-gradient(135deg,#fbbf24,#f87171,#c4b5fd,#5eead4);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text; margin-bottom: 10px;
+    letter-spacing: -0.5px;
+}
+.winner-algo {
+    font-size: 1.2rem; font-weight: 700;
+    color: var(--text-primary); margin-bottom: 22px;
+    text-shadow: 0 0 20px currentColor;
+}
+.winner-stats-row {
+    display: flex; gap: 36px; justify-content: center; flex-wrap: wrap; margin-bottom: 14px;
+}
+.winner-stat-item { text-align: center; }
+.winner-stat-label {
+    font-size: .62rem; text-transform: uppercase;
+    letter-spacing: 1.5px; color: var(--text-muted); margin-bottom: 4px;
+}
+.winner-stat-value {
+    font-size: 1.5rem; font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+}
+
+/* ─── Race Arena — 3 × 2 grid ────────────────────────────── */
+.race-arena {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+    margin-bottom: 32px;
+    position: relative;
+}
+
+/* ─── Race Card ──────────────────────────────────────────── */
+.race-card {
+    background: rgba(14, 8, 38, 0.72);
+    backdrop-filter: blur(20px) saturate(140%);
+    -webkit-backdrop-filter: blur(20px) saturate(140%);
+    border: 1px solid rgba(var(--algo-rgb, 139,92,246), 0.22);
+    border-radius: 20px;
+    padding: 20px 20px 18px;
+    position: relative;
+    transition: transform 0.35s cubic-bezier(.16,1,.3,1), box-shadow 0.35s ease, border-color 0.35s ease;
+    overflow: hidden;
+    box-shadow:
+        0 8px 32px rgba(0,0,0,0.45),
+        0 0 0 1px rgba(var(--algo-rgb, 139,92,246), 0.06) inset;
+    animation: cardFloat 6s ease-in-out infinite alternate;
+}
+
+/* Stagger the float animation per card */
+.race-card:nth-child(1) { animation-delay: 0s;    animation-duration: 6.0s; }
+.race-card:nth-child(2) { animation-delay: -1.5s; animation-duration: 6.5s; }
+.race-card:nth-child(3) { animation-delay: -3.0s; animation-duration: 5.5s; }
+.race-card:nth-child(4) { animation-delay: -0.8s; animation-duration: 7.0s; }
+.race-card:nth-child(5) { animation-delay: -2.2s; animation-duration: 6.2s; }
+.race-card:nth-child(6) { animation-delay: -4.0s; animation-duration: 5.8s; }
+
+@keyframes cardFloat {
+    from { transform: translateY(0px); }
+    to   { transform: translateY(-5px); }
+}
+
+/* Top accent bar */
+.race-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg,
+        transparent 0%,
+        rgba(var(--algo-rgb, 139,92,246), 0.9) 30%,
+        rgba(var(--algo-rgb, 139,92,246), 1.0) 50%,
+        rgba(var(--algo-rgb, 139,92,246), 0.9) 70%,
+        transparent 100%);
+    box-shadow: 0 0 12px rgba(var(--algo-rgb, 139,92,246), 0.8);
+}
+
+/* Inner ambient glow */
+.race-card::after {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 40%;
+    background: linear-gradient(to bottom,
+        rgba(var(--algo-rgb, 139,92,246), 0.05) 0%,
+        transparent 100%);
+    pointer-events: none;
+    border-radius: 20px 20px 0 0;
+}
+
+.race-card:hover {
+    border-color: rgba(var(--algo-rgb, 139,92,246), 0.50);
+    box-shadow:
+        0 16px 48px rgba(0,0,0,0.55),
+        0 0 30px rgba(var(--algo-rgb, 139,92,246), 0.18),
+        0 0 0 1px rgba(var(--algo-rgb, 139,92,246), 0.12) inset;
+    transform: translateY(-8px);
+}
+
+/* Winner state */
+.race-card.winner-card {
+    border-color: rgba(var(--algo-rgb, 139,92,246), 0.80) !important;
+    box-shadow:
+        0 0 0 2px rgba(var(--algo-rgb, 139,92,246), 0.40),
+        0 0 40px rgba(var(--algo-rgb, 139,92,246), 0.45),
+        0 0 80px rgba(var(--algo-rgb, 139,92,246), 0.20),
+        0 20px 60px rgba(0,0,0,0.5) !important;
+    transform: scale(1.025) translateY(-6px) !important;
+    animation: winnerPulse 1.5s ease-in-out infinite alternate !important;
+    z-index: 2;
+}
+
+@keyframes winnerPulse {
+    from {
+        box-shadow: 0 0 0 2px rgba(var(--algo-rgb,139,92,246),.40),
+                    0 0 40px rgba(var(--algo-rgb,139,92,246),.40),
+                    0 0 80px rgba(var(--algo-rgb,139,92,246),.18);
+    }
+    to {
+        box-shadow: 0 0 0 2px rgba(var(--algo-rgb,139,92,246),.70),
+                    0 0 70px rgba(var(--algo-rgb,139,92,246),.65),
+                    0 0 140px rgba(var(--algo-rgb,139,92,246),.30);
+    }
+}
+
+/* ─── Card Header ────────────────────────────────────────── */
+.race-card-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 14px; position: relative; z-index: 1;
+}
+
+.race-algo-name {
+    font-size: .9rem; font-weight: 800;
+    text-transform: uppercase; letter-spacing: 2px;
+    color: var(--algo-color, var(--violet-light));
+    display: flex; align-items: center; gap: 8px;
+    text-shadow: 0 0 12px rgba(var(--algo-rgb, 139,92,246), 0.6);
+}
+
+/* Animated indicator dot */
+.race-indicator-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--algo-color, var(--violet-light));
+    box-shadow: 0 0 8px var(--algo-color, var(--violet-light));
+    flex-shrink: 0;
+    animation: dotIdle 3s ease-in-out infinite;
+}
+@keyframes dotIdle {
+    0%, 100% { opacity: 0.5; transform: scale(0.85); }
+    50%       { opacity: 1.0; transform: scale(1.15); }
+}
+.race-card.running   .race-indicator-dot { animation: dotRunning 0.5s ease-in-out infinite alternate; }
+.race-card.completed .race-indicator-dot { animation: dotDone 1s ease-in-out infinite alternate; }
+.race-card.winner-card .race-indicator-dot { animation: dotWinner 0.7s ease-in-out infinite alternate; }
+
+@keyframes dotRunning {
+    from { opacity: 0.4; box-shadow: 0 0 6px  var(--algo-color); }
+    to   { opacity: 1.0; box-shadow: 0 0 18px var(--algo-color), 0 0 32px var(--algo-color); }
+}
+@keyframes dotDone {
+    from { opacity: 0.8; box-shadow: 0 0 8px var(--algo-color); }
+    to   { opacity: 1.0; box-shadow: 0 0 20px var(--algo-color); }
+}
+@keyframes dotWinner {
+    from { opacity: 0.9; transform: scale(1.0); box-shadow: 0 0 12px var(--algo-color); }
+    to   { opacity: 1.0; transform: scale(1.5); box-shadow: 0 0 28px var(--algo-color), 0 0 50px var(--algo-color); }
+}
+
+/* Status badge */
+.race-status-badge {
+    font-size: .60rem; font-weight: 700;
+    letter-spacing: 1.2px; text-transform: uppercase;
+    padding: 4px 12px; border-radius: 100px;
+    border: 1px solid currentColor;
+    font-family: 'JetBrains Mono', monospace;
+    background: rgba(0,0,0,.30);
+}
+.status-waiting   { color: var(--text-muted); }
+.status-searching { color: var(--c-astar); animation: badgeBlink 0.8s step-end infinite; }
+.status-completed { color: var(--green); }
+.status-failed    { color: var(--red); }
+.status-winner    {
+    color: #fbbf24;
+    background: rgba(251,191,36,.12);
+    border-color: #fbbf24;
+    box-shadow: 0 0 12px rgba(251,191,36,.4);
+    animation: badgeWinner 1s ease-in-out infinite alternate;
+}
+@keyframes badgeBlink  { 0%,100%{opacity:1;} 50%{opacity:.35;} }
+@keyframes badgeWinner {
+    from { box-shadow: 0 0 10px rgba(251,191,36,.35); }
+    to   { box-shadow: 0 0 24px rgba(251,191,36,.70), 0 0 48px rgba(251,191,36,.25); }
+}
+
+/* ─── Grid Wrap ──────────────────────────────────────────── */
+.race-grid-wrap {
+    display: flex; justify-content: center; align-items: center;
+    overflow: hidden; position: relative; z-index: 1;
+    padding: 4px;
+    background: rgba(0,0,0,0.25);
+    border-radius: 12px;
+    border: 1px solid rgba(var(--algo-rgb, 139,92,246), 0.12);
+    box-shadow: inset 0 2px 12px rgba(0,0,0,0.40);
+}
+
+/* ─── Mini Grid (14×14, larger cells) ───────────────────── */
+.race-mini-grid {
+    display: grid;
+    grid-template-columns: repeat(14, 1fr);
+    grid-template-rows: repeat(14, 1fr);
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    gap: 2px;
+}
+
+.race-mini-grid .cell {
+    width: 100%; height: 100%;
+    border-radius: 3px;
+    font-size: .5rem;
+}
+
+/* ─── Live Stats Row ─────────────────────────────────────── */
+.race-stats {
+    display: grid; grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px; margin-top: 14px; position: relative; z-index: 1;
+}
+
+.race-stat {
+    background: rgba(0,0,0,.30);
+    border: 1px solid rgba(var(--algo-rgb, 139,92,246), 0.15);
+    border-radius: 10px;
+    padding: 9px 6px; text-align: center;
+    transition: border-color 0.3s, box-shadow 0.3s;
+}
+.race-stat:hover {
+    border-color: rgba(var(--algo-rgb, 139,92,246), 0.35);
+    box-shadow: 0 0 10px rgba(var(--algo-rgb, 139,92,246), 0.12);
+}
+
+.race-stat-label {
+    font-size: .58rem; text-transform: uppercase;
+    letter-spacing: 1.2px; color: var(--text-muted); margin-bottom: 4px;
+}
+.race-stat-value {
+    font-size: .92rem; font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--algo-color, var(--violet-light));
+    text-shadow: 0 0 8px rgba(var(--algo-rgb, 139,92,246), 0.5);
+}
+
+/* ─── Ranking Table ──────────────────────────────────────── */
+.rank-table-wrap { overflow-x: auto; }
+
+.rank-table {
+    width: 100%; border-collapse: collapse;
+    font-size: .84rem; min-width: 520px;
+}
+
+.rank-table th, .rank-table td {
+    padding: 13px 16px; text-align: center;
+    border: 1px solid rgba(139,92,246,.14);
+}
+.rank-table thead tr { background: rgba(139,92,246,.10); }
+.rank-table th {
+    font-size: .68rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 1.5px;
+    color: var(--text-secondary);
+}
+.rank-table tbody tr { transition: background .2s; }
+.rank-table tbody tr:hover { background: rgba(139,92,246,.07); }
+
+.rank-badge {
+    display: inline-block;
+    padding: 3px 12px; border-radius: 12px;
+    font-weight: 700; font-size: .72rem;
+    font-family: 'JetBrains Mono', monospace;
+}
+.rank-1 { background: linear-gradient(135deg,#fbbf24,#d97706); color:#000; box-shadow: 0 0 12px rgba(251,191,36,.4); }
+.rank-2 { background: rgba(248,250,252,.16); color:#f8fafc; }
+.rank-3 { background: rgba(180,83,9,.28); color:#fbbf24; }
+
+/* ─── Responsive ─────────────────────────────────────────── */
+@media (max-width: 1100px) {
+    .race-arena { grid-template-columns: repeat(3, 1fr); gap: 16px; }
+}
+
+@media (max-width: 780px) {
+    .race-arena { grid-template-columns: repeat(2, 1fr); gap: 14px; }
+}
+
+@media (max-width: 520px) {
+    .race-arena { grid-template-columns: 1fr; gap: 14px; }
+}

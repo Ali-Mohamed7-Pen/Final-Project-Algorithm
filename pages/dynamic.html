@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A-Maze | Dynamic AI Mode — Real-Time Pathfinding</title>
+    <meta name="description" content="Dynamic AI Mode: Watch real-time pathfinding as the target moves. Continuous recalculation simulates game AI navigation and intelligent tracking.">
+    <link rel="stylesheet" href="../styles/global.css">
+    <link rel="stylesheet" href="../styles/dynamic.css">
+</head>
+<body>
+
+    <canvas id="particleCanvas"></canvas>
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+    <div class="bg-orb orb-3"></div>
+
+    <!-- ── TOP NAVIGATION ──────────────────────────────── -->
+    <nav class="top-nav">
+        <a class="nav-brand" href="../index.html">⬡ A-Maze</a>
+        <ul class="nav-links">
+            <li><a class="nav-link" href="../index.html" id="nav-classic"><span class="nav-icon">🧩</span> <span>Classic Mode</span></a></li>
+            <li><a class="nav-link" href="race.html"     id="nav-race">   <span class="nav-icon">🏁</span> <span>Race Mode</span></a></li>
+            <li><a class="nav-link" href="dynamic.html"  id="nav-ai">     <span class="nav-icon">🤖</span> <span>Dynamic AI</span></a></li>
+        </ul>
+        <button class="mute-btn" id="muteBtn" title="Mute">🔊</button>
+    </nav>
+
+    <div class="container">
+
+        <!-- ── Header ───────────────────────────────────── -->
+        <header class="page-header">
+            <div class="header-badge">🤖 Real-Time AI Navigation</div>
+            <h1>Dynamic AI Mode</h1>
+            <p class="header-sub">Live recalculating pathfinding · Moving target · Intelligent tracking system</p>
+        </header>
+
+        <div class="dynamic-layout">
+
+            <!-- ── AI Control Panel ─────────────────────── -->
+            <aside class="ai-panel glass-panel">
+                <h3 class="panel-title">
+                    <span>🤖</span> AI Control Panel
+                </h3>
+
+                <!-- Status -->
+                <div class="ai-status-bar">
+                    <div class="ai-status-dot"></div>
+                    <span id="aiStatusText">Ready — press START</span>
+                </div>
+
+                <!-- HUD metrics -->
+                <div class="hud-metrics">
+                    <div class="hud-card" style="--algo-color:#5eead4">
+                        <div class="hud-label">Recalculations</div>
+                        <div class="hud-value" id="hud-recalc">0</div>
+                    </div>
+                    <div class="hud-card" style="--algo-color:#4fc3f7">
+                        <div class="hud-label">Nodes/Calc</div>
+                        <div class="hud-value" id="hud-nodes">0</div>
+                    </div>
+                    <div class="hud-card" style="--algo-color:#a78bfa">
+                        <div class="hud-label">Path Steps</div>
+                        <div class="hud-value" id="hud-path">—</div>
+                    </div>
+                    <div class="hud-card" style="--algo-color:#f87171">
+                        <div class="hud-label">Target Pos</div>
+                        <div class="hud-value" id="hud-target">[13,13]</div>
+                    </div>
+                    <div class="hud-card" style="--algo-color:#fbbf24">
+                        <div class="hud-label">Time Complexity</div>
+                        <div class="hud-value" id="hud-tc" style="font-size:.75rem">—</div>
+                    </div>
+                    <div class="hud-card" style="--algo-color:#86efac">
+                        <div class="hud-label">Space Complexity</div>
+                        <div class="hud-value" id="hud-sc" style="font-size:.75rem">—</div>
+                    </div>
+                </div>
+
+                <!-- Algorithm selector -->
+                <div class="control-group">
+                    <div class="control-label">Algorithm</div>
+                    <select class="algo-select" id="dynAlgoSelect">
+                        <option value="astar">★ A* (Recommended)</option>
+                        <option value="bfs">◎ BFS</option>
+                        <option value="dijkstra">◉ Dijkstra</option>
+                        <option value="greedy">⚡ Greedy</option>
+                        <option value="dfs">◈ DFS</option>
+                    </select>
+                </div>
+
+                <!-- Move speed -->
+                <div class="control-group">
+                    <div class="control-label">
+                        Target Move Speed
+                        <span class="control-value" id="dynMoveSpeedVal">1800ms</span>
+                    </div>
+                    <input type="range" id="dynMoveSpeed" min="400" max="4000" value="1800" step="200"
+                           style="width:100%">
+                </div>
+
+                <!-- Calc speed -->
+                <div class="control-group">
+                    <div class="control-label">
+                        Recalc Speed
+                        <span class="control-value" id="dynCalcSpeedVal">12ms</span>
+                    </div>
+                    <input type="range" id="dynCalcSpeed" min="2" max="60" value="12" step="2"
+                           style="width:100%">
+                </div>
+
+                <!-- Obstacle density -->
+                <div class="control-group">
+                    <div class="control-label">
+                        Obstacle Density
+                        <span class="control-value" id="dynDensityVal">22%</span>
+                    </div>
+                    <input type="range" id="dynDensity" min="0.05" max="0.40" value="0.22" step="0.03"
+                           style="width:100%">
+                </div>
+
+                <!-- Buttons -->
+                <div class="ai-btn-group">
+                    <button class="btn btn-ai-start" id="btn-ai-start" onclick="DynamicMode.dynStart()">
+                        <span class="btn-icon">▶</span> START
+                    </button>
+                    <button class="btn btn-ai-pause" id="btn-ai-pause" onclick="DynamicMode.dynPauseResume()">
+                        <span class="btn-icon">⏸</span> PAUSE
+                    </button>
+                    <button class="btn btn-ai-stop" onclick="DynamicMode.dynStop()">
+                        <span class="btn-icon">⏹</span> STOP &amp; RESET
+                    </button>
+                </div>
+
+                <!-- Legend -->
+                <div class="legend">
+                    <h4 class="legend-title">Legend</h4>
+                    <div class="legend-item"><span class="legend-dot dot-start"></span> Start (S) — fixed</div>
+                    <div class="legend-item"><span class="legend-dot dot-end"></span>   Target (E) — moves</div>
+                    <div class="legend-item"><span class="legend-dot dot-wall"></span>  Obstacle</div>
+                    <div class="legend-item">
+                        <span class="legend-dot" style="background:rgba(239,68,68,.18);border:1px solid rgba(239,68,68,.4)"></span>
+                        Target Trail
+                    </div>
+                    <div class="legend-item"><span class="legend-dot dot-astar-vis"></span> Visited</div>
+                    <div class="legend-item"><span class="legend-dot dot-path-astar"></span> Current Path</div>
+                </div>
+            </aside>
+
+            <!-- ── Dynamic Grid ──────────────────────────── -->
+            <div class="dynamic-grid-outer">
+                <!-- HUD corner brackets -->
+                <div class="hud-corner hud-tl"></div>
+                <div class="hud-corner hud-tr"></div>
+                <div class="hud-corner hud-bl"></div>
+                <div class="hud-corner hud-br"></div>
+
+                <!-- Float data panel -->
+                <div class="float-panel" id="floatPanel">
+                    ALGO: A*<br>
+                    TARGET: [13,13]<br>
+                    PATH: — steps<br>
+                    NODES: 0<br>
+                    RECALCS: 0
+                </div>
+
+                <div id="dynGrid" class="maze-grid"></div>
+            </div>
+
+        </div><!-- /dynamic-layout -->
+
+    </div>
+
+    <div id="confettiContainer"></div>
+
+    <script src="../scripts/algorithms.js"></script>
+    <script src="../scripts/audioSystem.js"></script>
+    <script src="../scripts/uiEffects.js"></script>
+    <script src="../scripts/complexityEngine.js"></script>
+    <script src="../scripts/dynamicMode.js"></script>
+    <script>
+        document.addEventListener('click', () => AudioSystem.init(), { once: true });
+        UIEffects.initParticles();
+        UIEffects.initNav();
+        UIEffects.initMuteBtn();
+
+        // Hover sounds
+        document.querySelectorAll('.btn,.btn-ai-start,.btn-ai-pause,.btn-ai-stop').forEach(btn => {
+            btn.addEventListener('mouseenter', () => AudioSystem.hoverBeep());
+        });
+
+        // Init
+        DynamicMode.dynInit();
+        DynamicMode.dynBindControls();
+    </script>
+</body>
+</html>

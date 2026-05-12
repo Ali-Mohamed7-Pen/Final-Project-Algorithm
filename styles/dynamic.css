@@ -1,0 +1,237 @@
+/* ============================================================
+   dynamic.css  —  Dynamic AI Mode specific styles
+   ============================================================ */
+
+/* ─── Layout ─────────────────────────────────────────────── */
+.dynamic-layout {
+    display: flex; gap: 24px; align-items: flex-start;
+    flex-wrap: wrap;
+}
+
+/* ─── AI HUD Panel ───────────────────────────────────────── */
+.ai-panel {
+    flex: 0 0 280px;
+    padding: 22px;
+    display: flex; flex-direction: column; gap: 18px;
+}
+
+.panel-title {
+    font-size: .82rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 2px;
+    color: var(--violet-light);
+    display: flex; align-items: center; gap: 8px;
+}
+
+/* HUD metrics */
+.hud-metrics {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+}
+
+.hud-card {
+    background: rgba(255,255,255,.04);
+    border: 1px solid rgba(139,92,246,.18);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    position: relative; overflow: hidden;
+}
+.hud-card::before {
+    content: '';
+    position: absolute; bottom: 0; left: 0; right: 0; height: 2px;
+    background: var(--algo-color, var(--violet));
+    opacity: .5;
+}
+.hud-label { font-size: .58rem; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); }
+.hud-value { font-size: 1.1rem; font-weight: 700; font-family: 'JetBrains Mono',monospace; color: var(--algo-color,var(--violet-light)); }
+
+/* Status text */
+.ai-status-bar {
+    background: rgba(255,255,255,.04);
+    border: 1px solid rgba(139,92,246,.15);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    font-size: .72rem; font-family: 'JetBrains Mono', monospace;
+    color: var(--c-astar);
+    display: flex; align-items: center; gap: 8px;
+    animation: statusPulse 2.5s ease-in-out infinite alternate;
+}
+@keyframes statusPulse {
+    from { border-color: rgba(94,234,212,.15); }
+    to   { border-color: rgba(94,234,212,.45); box-shadow: 0 0 12px rgba(94,234,212,.12); }
+}
+.ai-status-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--c-astar);
+    box-shadow: 0 0 8px var(--c-astar);
+    animation: dotBlink 1s step-end infinite;
+}
+@keyframes dotBlink{ 0%,100%{opacity:1;} 50%{opacity:.2;} }
+
+/* Controls */
+.control-group { display: flex; flex-direction: column; gap: 8px; }
+.control-label  {
+    font-size: .68rem; text-transform: uppercase;
+    letter-spacing: 1.5px; color: var(--text-muted);
+    display: flex; align-items: center; justify-content: space-between;
+}
+.control-value  {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--violet-light); font-size: .72rem;
+}
+
+.algo-select {
+    width: 100%; background: rgba(20,12,50,.8);
+    border: 1px solid rgba(139,92,246,.35);
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+    font-family: 'Inter', sans-serif; font-size: .78rem;
+    padding: 9px 12px; cursor: pointer;
+    outline: none;
+    transition: var(--transition);
+}
+.algo-select:hover { border-color: rgba(139,92,246,.6); }
+.algo-select option { background: #0e0a24; }
+
+.ai-btn-group { display: flex; flex-direction: column; gap: 8px; }
+
+.btn-ai-start {
+    background: linear-gradient(135deg,rgba(94,234,212,.28),rgba(16,185,129,.18));
+    border: 1px solid rgba(94,234,212,.55); color: var(--c-astar);
+    box-shadow: 0 4px 20px rgba(94,234,212,.18);
+    justify-content: center; font-size: .82rem;
+}
+.btn-ai-start:hover { box-shadow: 0 0 28px rgba(94,234,212,.4); }
+
+.btn-ai-pause {
+    background: linear-gradient(135deg,rgba(251,191,36,.22),rgba(180,130,10,.14));
+    border-color: rgba(251,191,36,.45); color: var(--c-dijkstra);
+    justify-content: center;
+}
+.btn-ai-pause:hover { box-shadow: 0 0 20px rgba(251,191,36,.35); }
+
+.btn-ai-stop {
+    background: linear-gradient(135deg,rgba(248,113,113,.22),rgba(185,28,28,.14));
+    border-color: rgba(248,113,113,.45); color: var(--c-greedy);
+    justify-content: center;
+}
+.btn-ai-stop:hover { box-shadow: 0 0 20px rgba(248,113,113,.35); }
+
+/* ─── Dynamic Grid wrapper ───────────────────────────────── */
+.dynamic-grid-outer {
+    flex: 1 1 0; min-width: 0;
+    background: var(--glass-bg);
+    backdrop-filter: blur(var(--blur));
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    display: flex; align-items: center; justify-content: center;
+    align-self: stretch;
+    position: relative; overflow: hidden;
+    box-shadow: 0 8px 32px rgba(0,0,0,.35);
+}
+
+/* Scanning lines overlay */
+.dynamic-grid-outer::after {
+    content: '';
+    position: absolute; inset: 0; pointer-events: none;
+    background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 3px,
+        rgba(94,234,212,.018) 3px,
+        rgba(94,234,212,.018) 4px
+    );
+    animation: scanMove 8s linear infinite;
+    z-index: 2;
+}
+@keyframes scanMove { from{background-position:0 0;} to{background-position:0 100px;} }
+
+/* HUD corner overlays */
+.hud-corner {
+    position: absolute;
+    width: 20px; height: 20px;
+    pointer-events: none; z-index: 3;
+}
+.hud-corner::before, .hud-corner::after {
+    content: ''; position: absolute;
+    background: var(--c-astar);
+    opacity: .6;
+}
+.hud-tl { top: 12px; left: 12px; }
+.hud-tr { top: 12px; right: 12px; }
+.hud-bl { bottom: 12px; left: 12px; }
+.hud-br { bottom: 12px; right: 12px; }
+.hud-tl::before,.hud-tr::before,.hud-bl::before,.hud-br::before {
+    width: 14px; height: 2px; top: 0; left: 0;
+}
+.hud-tl::after,.hud-tr::after,.hud-bl::after,.hud-br::after {
+    width: 2px; height: 14px; top: 0; left: 0;
+}
+.hud-tr::before { right:0; left:auto; }
+.hud-tr::after  { right:0; left:auto; }
+.hud-bl::before { bottom:0; top:auto; }
+.hud-bl::after  { bottom:0; top:auto; }
+.hud-br::before { bottom:0; top:auto; right:0; left:auto; }
+.hud-br::after  { bottom:0; top:auto; right:0; left:auto; }
+
+/* Moving target animation */
+.cell.end {
+    animation: targetPulse 1.2s ease-in-out infinite alternate !important;
+}
+@keyframes targetPulse {
+    from { box-shadow: 0 0 14px rgba(239,68,68,.6); }
+    to   { box-shadow: 0 0 28px rgba(239,68,68,.9), 0 0 50px rgba(239,68,68,.4); }
+}
+
+/* Path morph effect */
+.path-astar {
+    transition: background 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+/* Recalc flash */
+@keyframes recalcFlash {
+    0%,100%{opacity:1;} 50%{opacity:.4;}
+}
+.recalcing .path-astar,
+.recalcing .path-bfs {
+    animation: recalcFlash 0.25s ease 2;
+}
+
+/* Target trail */
+.target-trail {
+    background: rgba(239,68,68,.18) !important;
+    border-color: rgba(239,68,68,.4) !important;
+    box-shadow: none !important;
+    transition: background 0.8s ease, border-color 0.8s ease !important;
+}
+
+/* ─── Floating data panel ─────────────────────────────────── */
+.float-panel {
+    position: absolute; top: 14px; right: 14px;
+    background: rgba(10,6,20,.75);
+    border: 1px solid rgba(94,234,212,.25);
+    border-radius: var(--radius-sm);
+    padding: 8px 12px;
+    font-size: .65rem; font-family: 'JetBrains Mono', monospace;
+    color: var(--c-astar); z-index: 4;
+    line-height: 1.8;
+    backdrop-filter: blur(8px);
+    pointer-events: none;
+}
+
+/* ─── Responsive ─────────────────────────────────────────── */
+@media(max-width:860px){
+    .dynamic-layout{ flex-direction: column; }
+    .ai-panel{ flex: none; width: 100%; }
+    .maze-grid{
+        grid-template-columns: repeat(14,26px);
+        grid-template-rows: repeat(14,26px);
+    }
+    .cell{ width:26px; height:26px; }
+}
+@media(max-width:480px){
+    .maze-grid{
+        grid-template-columns: repeat(14,20px);
+        grid-template-rows: repeat(14,20px);
+    }
+    .cell{width:20px;height:20px;}
+}

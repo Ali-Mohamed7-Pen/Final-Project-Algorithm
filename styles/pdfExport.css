@@ -1,0 +1,133 @@
+/* ============================================================
+   pdfExport.css — A-MAZE One-Page PDF Export System
+   ============================================================ */
+
+/* ── Floating Action Button ─────────────────────────────── */
+#pdf-export-fab {
+    position: fixed;
+    top: 20px;
+    right: 90px;
+    z-index: 10000;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    border: 2px solid #9b5de5;
+    background: rgba(15, 5, 25, 0.7);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 0 15px rgba(155, 93, 229, 0.6), inset 0 0 10px rgba(155, 93, 229, 0.2);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    outline: none;
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+                box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+                border-color 0.3s;
+}
+
+#pdf-export-fab:hover {
+    transform: scale(1.1);
+    border-color: #00ffff;
+    box-shadow: 0 0 25px rgba(155, 93, 229, 0.9), 0 0 40px rgba(0, 255, 255, 0.3);
+}
+
+#pdf-export-fab:active {
+    transform: scale(0.95);
+}
+
+#pdf-export-fab svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: #ffffff;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: opacity 0.2s;
+}
+
+/* Tooltip */
+#pdf-export-fab::after {
+    content: 'Export PDF';
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    background: rgba(10, 5, 15, 0.95);
+    border: 1px solid rgba(155, 93, 229, 0.5);
+    color: #d0b8ff;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    padding: 5px 12px;
+    border-radius: 6px;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(-5px);
+    transition: opacity 0.25s, transform 0.25s;
+}
+
+#pdf-export-fab:hover::after {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Generating State */
+#pdf-export-fab.pdf-generating {
+    pointer-events: none;
+    border-color: #00ffff;
+    animation: pdfExportSpin 1s linear infinite;
+    width: auto;
+    padding: 0 16px;
+    border-radius: 26px;
+}
+
+#pdf-export-fab.pdf-generating svg {
+    display: none;
+}
+
+#pdf-export-fab.pdf-generating::before {
+    content: '';
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    margin-right: 8px;
+    border: 2px solid rgba(0, 255, 255, 0.3);
+    border-top-color: #00ffff;
+    border-radius: 50%;
+    animation: pdfExportSpinner 0.8s linear infinite;
+}
+
+#pdf-export-fab.pdf-generating::after {
+    content: 'Generating...';
+    position: static;
+    opacity: 1;
+    transform: none;
+    background: none;
+    border: none;
+    padding: 0;
+    color: #00ffff;
+}
+
+@keyframes pdfExportSpin {
+    0%   { box-shadow: 0 0 15px rgba(0, 255, 255, 0.5); }
+    50%  { box-shadow: 0 0 25px rgba(155, 93, 229, 0.8); }
+    100% { box-shadow: 0 0 15px rgba(0, 255, 255, 0.5); }
+}
+
+@keyframes pdfExportSpinner {
+    to { transform: rotate(360deg); }
+}
+
+@media (max-width: 600px) {
+    #pdf-export-fab {
+        top: 15px;
+        right: 65px;
+        width: 46px;
+        height: 46px;
+    }
+}
